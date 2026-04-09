@@ -61,13 +61,23 @@ class FileOrganizer:
         return file_types.get(extension, 'Others')
 
     def get_year_month(self, filename):
-        """파일명에서 연월 추출 (모든 연도 지원: 2025-08, 2026_03 등)"""
-        # 모든 연도(4자리)와 그 뒤의 월을 찾기: YYYY_MM, YYYY-MM, YYYY MM 등
+        """파일명에서 연월 추출 (모든 연도 지원: 2025-08, 2026_03, 20240515 등)"""
+        # 패턴 1: YYYY[-_\s]MM 형식 (예: 2025-08, 2026_03, 2024 12)
         match = re.search(r'(\d{4})[-_\s](\d{1,2})', filename)
         if match:
             year = match.group(1)
             month = match.group(2).zfill(2)  # 3 -> 03
             return f"{year}-{month}"
+
+        # 패턴 2: YYYYMMDD 형식 (예: 20240515 → 2024-05)
+        match = re.search(r'(\d{4})(\d{2})\d{2}', filename)
+        if match:
+            year = match.group(1)
+            month = match.group(2)
+            month_int = int(month)
+            # 월이 유효한 범위인지 확인 (01-12)
+            if 1 <= month_int <= 12:
+                return f"{year}-{month}"
 
         return 'Unknown'
 
